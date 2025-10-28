@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Food Express | Orders</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav>
+    <a href="index.html">Menu</a>
+    <a href="order.html" class="active">Order</a>
+    <a href="wishlist.html">Wishlist</a>
+  </nav>
+
+  <header>
+    <h1>Your Orders</h1>
+  </header>
+
+  <main>
+    <section id="order-items" class="menu-items"></section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 Food Express</p>
+  </footer>
+
+  <script>
+    const order = JSON.parse(localStorage.getItem('order')) || [];
+    const products = JSON.parse(localStorage.getItem('menuItems')) || [];
+    const orderContainer = document.getElementById('order-items');
+
+    function removeFromOrder(id) {
+      const index = order.indexOf(id);
+      if (index !== -1) {
+        order.splice(index, 1);
+        localStorage.setItem('order', JSON.stringify(order));
+        renderOrder();
+      }
+    }
+
+    function renderOrder() {
+      if (!order.length) {
+        orderContainer.innerHTML = "<p class='empty-msg'>Your order is empty.</p>";
+        return;
+      }
+      orderContainer.innerHTML = order
+        .map(id => {
+          const prod = products.find(p => p.id === id);
+          return `
+            <div class="food-card animate-fade-in">
+              <img src="${prod.img}" alt="${prod.name}" />
+              <h3>${prod.name}</h3>
+              <p>₹${prod.price}</p>
+              <button class="remove-btn" onclick="removeFromOrder(${prod.id})">Remove</button>
+            </div>`;
+        })
+        .join('');
+    }
+
+    renderOrder();
+    window.removeFromOrder = removeFromOrder;
+  </script>
+</body>
+</html>
